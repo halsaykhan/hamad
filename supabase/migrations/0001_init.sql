@@ -99,6 +99,23 @@ create trigger bookings_set_updated_at
   before update on bookings
   for each row execute function set_updated_at();
 
+-- Admin check helper. Runs as SECURITY DEFINER so RLS policies can test
+-- "is the caller an admin?" without the caller's role needing SELECT on
+-- admin_profiles — referencing admin_profiles directly from a policy would
+-- raise "permission denied" for the anon role (and risks recursive policy
+-- evaluation on admin_profiles itself).
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from admin_profiles where id = auth.uid());
+$$;
+
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- Row Level Security.
 alter table bungalows enable row level security;
 alter table bungalow_photos enable row level security;
@@ -111,12 +128,12 @@ create policy "public can read active bungalows"
 
 create policy "admins can read all bungalows"
   on bungalows for select
-  using (exists (select 1 from admin_profiles where id = auth.uid()));
+  using (public.is_admin());
 
 create policy "admins can write bungalows"
   on bungalows for all
-  using (exists (select 1 from admin_profiles where id = auth.uid()))
-  with check (exists (select 1 from admin_profiles where id = auth.uid()));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 create policy "public can read photos of active bungalows"
   on bungalow_photos for select
@@ -130,8 +147,8 @@ create policy "public can read photos of active bungalows"
 
 create policy "admins can write photos"
   on bungalow_photos for all
-  using (exists (select 1 from admin_profiles where id = auth.uid()))
-  with check (exists (select 1 from admin_profiles where id = auth.uid()));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 -- Bookings are never read/written directly by anonymous clients — all
 -- customer-facing writes go through server actions using the service-role
@@ -140,12 +157,12 @@ create policy "admins can write photos"
 -- via their authenticated session.
 create policy "admins can read bookings"
   on bookings for select
-  using (exists (select 1 from admin_profiles where id = auth.uid()));
+  using (public.is_admin());
 
 create policy "admins can update bookings"
   on bookings for update
-  using (exists (select 1 from admin_profiles where id = auth.uid()))
-  with check (exists (select 1 from admin_profiles where id = auth.uid()));
+  using (public.is_admin())
+  with check (public.is_admin());
 
 create policy "admins can read own profile"
   on admin_profiles for select

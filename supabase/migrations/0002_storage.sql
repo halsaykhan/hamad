@@ -11,12 +11,12 @@ create policy "admins can upload bungalow photos"
   on storage.objects for insert
   with check (
     bucket_id = 'bungalow-photos'
-    and exists (select 1 from admin_profiles where id = auth.uid())
+    and public.is_admin()
   );
 
 create policy "admins can delete bungalow photos"
   on storage.objects for delete
   using (
     bucket_id = 'bungalow-photos'
-    and exists (select 1 from admin_profiles where id = auth.uid())
+    and public.is_admin()
   );

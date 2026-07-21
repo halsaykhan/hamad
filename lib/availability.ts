@@ -55,16 +55,18 @@ export interface AvailabilityWindow {
 
 /**
  * Fetches only the fields needed to render availability (no guest PII) —
- * safe to use for the public master calendar.
+ * safe to use for the public master calendar. Reads from the `availability`
+ * view (see supabase/migrations/0004_availability_view.sql), which exposes
+ * only bungalow_id/date_range/status for blocking bookings and is readable
+ * by the anon role, unlike the bookings table itself.
  */
 export async function getAvailabilityWindows(
   supabase: SupabaseClient<Database>,
   opts: { from?: string; bungalowIds?: string[] } = {}
 ): Promise<AvailabilityWindow[]> {
   let query = supabase
-    .from("bookings")
-    .select("bungalow_id, date_range, status")
-    .in("status", [...BLOCKING_STATUSES]);
+    .from("availability")
+    .select("bungalow_id, date_range, status");
 
   if (opts.bungalowIds?.length) {
     query = query.in("bungalow_id", opts.bungalowIds);

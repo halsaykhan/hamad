@@ -20,6 +20,10 @@ Stripe (manual-capture PaymentIntents).
      upload policies.
    - `supabase/migrations/0003_seed.sql` — optional sample bungalows for
      local testing.
+   - `supabase/migrations/0004_availability_view.sql` — the public
+     `availability` view (exposes date ranges without guest PII).
+   - `supabase/migrations/0005_grants.sql` — table privileges for the API
+     roles (required in addition to the RLS policies).
 3. Create your first admin user: **Authentication → Users → Add user**
    (email + password). Copy the generated user's UUID, then run in the SQL
    editor:
@@ -29,6 +33,12 @@ Stripe (manual-capture PaymentIntents).
 4. Copy **Project Settings → API** values into `.env.local` (see
    `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
    `SUPABASE_SERVICE_ROLE_KEY`.
+
+> **Local alternative:** with the [Supabase CLI](https://supabase.com/docs/guides/cli)
+> and Docker installed, `supabase start` spins up the whole stack locally and
+> applies every migration in `supabase/migrations/` automatically (config is
+> in `supabase/config.toml`). It prints the local API URL, anon key, and
+> service-role key to drop into `.env.local`.
 
 ## 2. Set up Stripe
 

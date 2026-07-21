@@ -118,7 +118,16 @@ export type Database = {
         Relationships: [];
       };
     };
-    Views: Record<string, never>;
+    Views: {
+      availability: {
+        Row: {
+          bungalow_id: string;
+          date_range: string;
+          status: BookingStatus;
+        };
+        Relationships: [];
+      };
+    };
     Functions: Record<string, never>;
     Enums: {
       booking_status: BookingStatus;
